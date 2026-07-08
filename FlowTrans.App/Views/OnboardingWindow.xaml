@@ -1,0 +1,106 @@
+<Window x:Class="FlowTrans.App.Views.OnboardingWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="FlowTrans - 欢迎使用" Height="440" Width="580"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        WindowStyle="None" AllowsTransparency="True"
+        Background="Transparent">
+    <Border Background="White" CornerRadius="12" BorderBrush="#E0E0E0" BorderThickness="1">
+        <Grid Margin="32,24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- 步骤标题 -->
+            <StackPanel Grid.Row="0">
+                <TextBlock Text="欢迎使用 FlowTrans" FontSize="24" FontWeight="Bold"
+                           FontFamily="Microsoft YaHei" Foreground="#1A5276"/>
+                <TextBlock Text="{Binding StepTitle}" FontSize="16"
+                           FontFamily="Microsoft YaHei" Foreground="#7F8C8D" Margin="0,8,0,0"/>
+            </StackPanel>
+
+            <!-- 步骤内容 -->
+            <Border Grid.Row="1" Background="#F5F8FA" CornerRadius="8"
+                    Padding="24" Margin="0,20,0,0">
+                <StackPanel VerticalAlignment="Center">
+                    <!-- 步骤 1: 选择翻译方向 -->
+                    <StackPanel x:Name="Step1Panel" Visibility="Visible">
+                        <TextBlock Text="选择翻译方向" FontSize="16" FontWeight="SemiBold"
+                                   FontFamily="Microsoft YaHei" Margin="0,0,0,12"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <RadioButton x:Name="EnToZh" IsChecked="True"
+                                         GroupName="Direction"
+                                         FontFamily="Microsoft YaHei" FontSize="14"
+                                         Content="英文 → 中文"/>
+                            <RadioButton x:Name="ZhToEn" GroupName="Direction"
+                                         FontFamily="Microsoft YaHei" FontSize="14"
+                                         Content="中文 → 英文" Margin="24,0,0,0"/>
+                        </StackPanel>
+                        <TextBlock Text="翻译引擎将根据此设置自动翻译检测到的文本。"
+                                   FontFamily="Microsoft YaHei" FontSize="12"
+                                   Foreground="#999" Margin="0,12,0,0"/>
+                    </StackPanel>
+
+                    <!-- 步骤 2: 框选翻译区域 -->
+                    <StackPanel x:Name="Step2Panel" Visibility="Collapsed">
+                        <TextBlock Text="框选翻译区域" FontSize="16" FontWeight="SemiBold"
+                                   FontFamily="Microsoft YaHei" Margin="0,0,0,12"/>
+                        <TextBlock Text="点击下方按钮后，屏幕将变暗。请用鼠标拖拽选择你想翻译的屏幕区域。"
+                                   FontFamily="Microsoft YaHei" FontSize="14"
+                                   TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        <TextBlock Text="例如：在网页、文档或游戏界面上框选需要翻译的文字区域。"
+                                   FontFamily="Microsoft YaHei" FontSize="12"
+                                   Foreground="#999" Margin="0,8,0,0"/>
+                    </StackPanel>
+
+                    <!-- 步骤 3: 完成 -->
+                    <StackPanel x:Name="Step3Panel" Visibility="Collapsed">
+                        <TextBlock Text="一切就绪！" FontSize="16" FontWeight="SemiBold"
+                                   FontFamily="Microsoft YaHei" Margin="0,0,0,12"/>
+                        <TextBlock Text="FlowTrans 已配置完成。软件将在后台运行，自动检测翻译区域内的文本并显示翻译结果。"
+                                   FontFamily="Microsoft YaHei" FontSize="14"
+                                   TextWrapping="Wrap"/>
+                        <StackPanel Margin="0,12,0,0">
+                            <TextBlock Text="• Ctrl+Shift+T — 切换翻译显示/隐藏"
+                                       FontFamily="Microsoft YaHei" FontSize="13" Foreground="#555"/>
+                            <TextBlock Text="• Ctrl+Shift+F — 切换翻译引擎"
+                                       FontFamily="Microsoft YaHei" FontSize="13" Foreground="#555" Margin="0,4,0,0"/>
+                            <TextBlock Text="• Ctrl+Shift+R — 重新选择翻译区域"
+                                       FontFamily="Microsoft YaHei" FontSize="13" Foreground="#555" Margin="0,4,0,0"/>
+                            <TextBlock Text="• 系统托盘图标 — 右键查看更多选项"
+                                       FontFamily="Microsoft YaHei" FontSize="13" Foreground="#555" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- 步骤指示器 -->
+            <StackPanel Grid.Row="2" Orientation="Horizontal"
+                        HorizontalAlignment="Center" Margin="0,20,0,0">
+                <Ellipse x:Name="Dot1" Width="10" Height="10"
+                         Fill="#3498DB" Margin="0,0,6,0"/>
+                <Ellipse x:Name="Dot2" Width="10" Height="10"
+                         Fill="#DDD" Margin="0,0,6,0"/>
+                <Ellipse x:Name="Dot3" Width="10" Height="10"
+                         Fill="#DDD"/>
+            </StackPanel>
+
+            <!-- 按钮区 -->
+            <StackPanel Grid.Row="3" Orientation="Horizontal"
+                        HorizontalAlignment="Right" Margin="0,20,0,0">
+                <Button x:Name="PrevButton" Content="上一步" Width="90" Height="36"
+                        Click="OnPrevClick" Visibility="Collapsed"
+                        Style="{StaticResource SecondaryButtonStyle}"/>
+                <Button x:Name="NextButton" Content="下一步" Width="90" Height="36"
+                        Click="OnNextClick" Margin="8,0,0,0"
+                        Style="{StaticResource PrimaryButtonStyle}"/>
+                <Button x:Name="SkipButton" Content="跳过指引" Width="90" Height="36"
+                        Click="OnSkipClick" Margin="8,0,0,0"
+                        Style="{StaticResource SecondaryButtonStyle}"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

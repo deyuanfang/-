@@ -1,0 +1,64 @@
+# GitHub Actions Release Workflow
+# Triggers on version tag push (e.g. v1.0.0)
+
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Extract version
+        id: version
+        shell: bash
+        run: echo "VERSION=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
+
+      - name: Restore
+        run: dotnet restore FlowTrans.sln
+
+      - name: Build
+        run: dotnet build FlowTrans.sln --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test FlowTrans.sln --configuration Release --no-build --verbosity normal
+
+      - name: Publish
+        run: |
+          dotnet publish FlowTrans.App\FlowTrans.App.csproj `
+            --configuration Release `
+            --runtime win-x64 `
+            --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            --output publish
+
+      - name: Build MSI
+        run: |
+          dotnet build FlowTrans.Installer\FlowTrans.Installer.wixproj `
+            --configuration Release
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          name: "FlowTrans v${{ steps.version.outputs.VERSION }}"
+          body_path: docs/发布说明.md
+          files: |
+            publish/FlowTrans.exe
+            FlowTrans.Installer/bin/Release/*.msi
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
