@@ -54,7 +54,7 @@ public class TrayService
         {
             var settingsWindow = App.Current.Windows
                 .OfType<Views.SettingsWindow>().FirstOrDefault()
-                ?? App.Current.GetServiceProvider().GetRequiredService<Views.SettingsWindow>();
+                ?? ((App)App.Current).GetServiceProvider().GetRequiredService<Views.SettingsWindow>();
             settingsWindow.Owner = App.Current.Windows.OfType<Views.MainWindow>().FirstOrDefault();
             settingsWindow.ShowDialog();
         };
@@ -103,18 +103,5 @@ public class TrayService
     {
         var app = (App)Application.Current;
         return app.GetServiceProvider().GetService<IDetectionScheduler>();
-    }
-}
-
-/// <summary>
-/// 扩展方法：从 App 实例获取 IServiceProvider
-/// </summary>
-public static class AppExtensions
-{
-    public static IServiceProvider GetServiceProvider(this App app)
-    {
-        var field = typeof(App).GetField("_serviceProvider",
-            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-        return (IServiceProvider)field!.GetValue(app)!;
     }
 }

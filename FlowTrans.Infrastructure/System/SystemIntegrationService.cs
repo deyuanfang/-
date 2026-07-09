@@ -2,7 +2,7 @@ using Microsoft.Win32;
 using Microsoft.Extensions.Logging;
 using System.Reflection;
 
-namespace FlowTrans.Infrastructure.System;
+namespace FlowTrans.Infrastructure.SystemIntegration;
 
 /// <summary>
 /// 系统集成服务：开机自启、自动更新检查

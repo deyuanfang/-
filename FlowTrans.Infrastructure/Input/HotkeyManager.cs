@@ -216,7 +216,8 @@ public readonly struct HotkeyCombination : IEquatable<HotkeyCombination>
                 case "ALT": mods |= ModifierKeys.Alt; break;
                 case "WIN": mods |= ModifierKeys.Windows; break;
                 default:
-                    key = (Key)Enum.Parse(typeof(Key), part, ignoreCase: true);
+                    if (Enum.TryParse<Key>(part, ignoreCase: true, out var parsedKey))
+                        key = parsedKey;
                     break;
             }
         }

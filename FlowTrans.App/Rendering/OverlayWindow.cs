@@ -166,54 +166,59 @@ public class OverlayWindow : Window
         {
             var hdc = GetDC(IntPtr.Zero);
             var memDc = CreateCompatibleDC(hdc);
+            IntPtr hBitmap = IntPtr.Zero;
 
-            var bitmap = _renderTarget;
-            var bits = new byte[bitmap.PixelWidth * bitmap.PixelHeight * 4];
-            bitmap.CopyPixels(bits, bitmap.PixelWidth * 4, 0);
-            var pinned = GCHandle.Alloc(bits, GCHandleType.Pinned);
-
-            var bi = new BITMAPINFOHEADER
+            try
             {
-                biSize = (uint)Marshal.SizeOf<BITMAPINFOHEADER>(),
-                biWidth = bitmap.PixelWidth,
-                biHeight = -bitmap.PixelHeight, // 负值 = 自上而下
-                biPlanes = 1,
-                biBitCount = 32,
-                biCompression = 0
-            };
+                var bitmap = _renderTarget;
+                var bits = new byte[bitmap.PixelWidth * bitmap.PixelHeight * 4];
+                bitmap.CopyPixels(bits, bitmap.PixelWidth * 4, 0);
+                var pinned = GCHandle.Alloc(bits, GCHandleType.Pinned);
 
-            IntPtr hBitmap;
-            var ppvBits = IntPtr.Zero;
-            hBitmap = CreateDIBSection(memDc, ref bi, 0, out ppvBits, IntPtr.Zero, 0);
+                var bi = new BITMAPINFOHEADER
+                {
+                    biSize = (uint)Marshal.SizeOf<BITMAPINFOHEADER>(),
+                    biWidth = bitmap.PixelWidth,
+                    biHeight = -bitmap.PixelHeight, // 负值 = 自上而下
+                    biPlanes = 1,
+                    biBitCount = 32,
+                    biCompression = 0
+                };
 
-            if (ppvBits != IntPtr.Zero)
-            {
-                Marshal.Copy(bits, 0, ppvBits, bits.Length);
+                var ppvBits = IntPtr.Zero;
+                hBitmap = CreateDIBSection(memDc, ref bi, 0, out ppvBits, IntPtr.Zero, 0);
+
+                if (ppvBits != IntPtr.Zero)
+                {
+                    Marshal.Copy(bits, 0, ppvBits, bits.Length);
+                }
+
+                pinned.Free();
+
+                SelectObject(memDc, hBitmap);
+
+                var blend = new BLENDFUNCTION
+                {
+                    BlendOp = AC_SRC_OVER,
+                    BlendFlags = 0,
+                    SourceConstantAlpha = 255,
+                    AlphaFormat = AC_SRC_ALPHA
+                };
+
+                var ptSrc = new POINT();
+                var ptDest = new POINT { x = 0, y = 0 };
+                var size = new SIZE { cx = bitmap.PixelWidth, cy = bitmap.PixelHeight };
+
+                UpdateLayeredWindow(
+                    hwnd, hdc, ref ptDest, ref size,
+                    memDc, ref ptSrc, 0, ref blend, ULW_ALPHA);
             }
-
-            pinned.Free();
-
-            SelectObject(memDc, hBitmap);
-
-            var blend = new BLENDFUNCTION
+            finally
             {
-                BlendOp = AC_SRC_OVER,
-                BlendFlags = 0,
-                SourceConstantAlpha = 255,
-                AlphaFormat = AC_SRC_ALPHA
-            };
-
-            var ptSrc = new POINT();
-            var ptDest = new POINT { x = 0, y = 0 };
-            var size = new SIZE { cx = bitmap.PixelWidth, cy = bitmap.PixelHeight };
-
-            UpdateLayeredWindow(
-                hwnd, hdc, ref ptDest, ref size,
-                memDc, ref ptSrc, 0, ref blend, ULW_ALPHA);
-
-            DeleteDC(memDc);
-            ReleaseDC(IntPtr.Zero, hdc);
-            DeleteObject(hBitmap);
+                if (hBitmap != IntPtr.Zero) DeleteObject(hBitmap);
+                DeleteDC(memDc);
+                ReleaseDC(IntPtr.Zero, hdc);
+            }
         }
     }
 

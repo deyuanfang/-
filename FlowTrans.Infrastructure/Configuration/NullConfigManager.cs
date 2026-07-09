@@ -12,7 +12,12 @@ public class NullConfigManager : IConfigManager
 
     public Task LoadAsync() => Task.CompletedTask;
     public Task SaveAsync() => Task.CompletedTask;
-    public Task UpdateAsync(Action<AppConfig> update) => Task.CompletedTask;
+    public Task UpdateAsync(Action<AppConfig> update)
+    {
+        update(CurrentConfig);
+        ConfigChanged?.Invoke(this, CurrentConfig);
+        return Task.CompletedTask;
+    }
 
     public event EventHandler<AppConfig>? ConfigChanged;
 }

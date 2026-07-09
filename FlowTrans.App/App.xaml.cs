@@ -1,6 +1,10 @@
+using System;
+using System.IO;
+using System.Net.Http;
 using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using IHttpClientFactory = System.Net.Http.IHttpClientFactory;
 using FlowTrans.App.Rendering;
 using FlowTrans.App.Views;
 using FlowTrans.App.ViewModels;
@@ -13,7 +17,7 @@ using FlowTrans.Infrastructure.Configuration;
 using FlowTrans.Infrastructure.Data;
 using FlowTrans.Infrastructure.Detection;
 using FlowTrans.Infrastructure.Input;
-using FlowTrans.Infrastructure.System;
+using FlowTrans.Infrastructure.SystemIntegration;
 using FlowTrans.Infrastructure.Translation;
 using Serilog;
 
@@ -26,6 +30,11 @@ public partial class App : Application
     private OverlayRenderer? _overlayRenderer;
     private DetectionScheduler? _scheduler;
     private HotkeyManager? _hotkeyManager;
+
+    /// <summary>
+    /// 公开 IServiceProvider，供 TrayService 等其他组件使用，避免反射。
+    /// </summary>
+    public IServiceProvider GetServiceProvider() => _serviceProvider!;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -51,9 +60,10 @@ public partial class App : Application
         }
 
         // Sprint 4: 启动检测调度器和覆盖层
-        _scheduler = _serviceProvider.GetRequiredService<DetectionScheduler>();
+        var ds = _serviceProvider.GetRequiredService<IDetectionScheduler>();
+        _scheduler = (DetectionScheduler)ds;
         _overlayRenderer = _serviceProvider.GetRequiredService<OverlayRenderer>();
-        _overlayRenderer.Subscribe(_scheduler);
+        _overlayRenderer.Subscribe(ds);
 
         // Sprint 5: 注册全局快捷键
         _hotkeyManager = _serviceProvider.GetRequiredService<HotkeyManager>();
@@ -89,7 +99,7 @@ public partial class App : Application
         if (result == true)
         {
             var config = _serviceProvider!.GetRequiredService<IConfigManager>();
-            config.UpdateAsync(c =>
+            _ = config.UpdateAsync(c =>
             {
                 c.FirstRun = false;
                 c.SourceLanguage = onboarding.SelectedSourceLang;

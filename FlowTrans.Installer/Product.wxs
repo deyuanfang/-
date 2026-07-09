@@ -15,7 +15,7 @@
       <ComponentGroupRef Id="MainComponents" />
     </Feature>
 
-    <Icon Id="FlowTrans.ico" SourceFile="FlowTrans.App\Resources\app.ico" />
+    <Icon Id="FlowTrans.ico" SourceFile="..\FlowTrans.App\Resources\app.ico" />
 
     <Property Id="ARPPRODUCTICON" Value="FlowTrans.ico" />
     <Property Id="ARPHELPLINK" Value="https://github.com/flowtrans/flowtrans" />
@@ -34,14 +34,14 @@
         <Directory Id="INSTALLFOLDER" Name="FlowTrans">
           <ComponentGroup Id="MainComponents">
             <Component Id="MainExecutable" Guid="*">
-              <File Source="FlowTrans.App\bin\Release\net8.0-windows10.0.19041.0\publish\FlowTrans.exe"
+              <File Source="..\FlowTrans.App\bin\Release\net8.0-windows10.0.19041.0\publish\FlowTrans.exe"
                     KeyPath="yes" />
             </Component>
             <Component Id="CoreLibrary" Guid="*">
-              <File Source="FlowTrans.App\bin\Release\net8.0-windows10.0.19041.0\publish\FlowTrans.Core.dll" />
+              <File Source="..\FlowTrans.App\bin\Release\net8.0-windows10.0.19041.0\publish\FlowTrans.Core.dll" />
             </Component>
             <Component Id="InfrastructureLibrary" Guid="*">
-              <File Source="FlowTrans.App\bin\Release\net8.0-windows10.0.19041.0\publish\FlowTrans.Infrastructure.dll" />
+              <File Source="..\FlowTrans.App\bin\Release\net8.0-windows10.0.19041.0\publish\FlowTrans.Infrastructure.dll" />
             </Component>
           </ComponentGroup>
 

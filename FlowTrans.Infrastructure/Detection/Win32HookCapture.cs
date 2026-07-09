@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using FlowTrans.Core.Detection;
 using Microsoft.Extensions.Logging;
+using Point = System.Drawing.Point;
 
 namespace FlowTrans.Infrastructure.Detection;
 

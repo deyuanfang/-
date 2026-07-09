@@ -1,3 +1,4 @@
+using System.Drawing;
 using System.Runtime.Versioning;
 using FlowTrans.Core.Caching;
 using FlowTrans.Core.Configuration;
@@ -16,7 +17,7 @@ namespace FlowTrans.Infrastructure.Detection;
 /// 3. 更详细的错误处理和降级日志
 /// </summary>
 [SupportedOSPlatform("windows10.0.19041.0")]
-public class OptimizedDetectionScheduler : IDisposable
+public class OptimizedDetectionScheduler : IDetectionScheduler, IDisposable
 {
     private readonly IOcrService _ocrService;
     private readonly ITextCapture[] _textCaptures;
@@ -28,13 +29,15 @@ public class OptimizedDetectionScheduler : IDisposable
     private readonly ScreenCaptureService _screenCapture;
     private readonly BitmapPool _bitmapPool;
     private readonly PerformanceMonitor _perf;
-    private readonly ILogger _logger;
+    private readonly ILogger<OptimizedDetectionScheduler> _logger;
 
     private Timer? _timer;
     private bool _isRunning;
     private bool _isPaused;
+    private DetectionState _state = DetectionState.Idle;
     private int _consecutiveErrors;
 
+    public DetectionState State => _state;
     public bool IsRunning => _isRunning;
 
     /// <summary>

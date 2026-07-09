@@ -57,7 +57,7 @@ jobs:
           body_path: docs/发布说明.md
           files: |
             publish/FlowTrans.exe
-            FlowTrans.Installer/bin/Release/*.msi
+            FlowTrans.Installer/bin/Release/net8.0-windows10.0.19041.0/*.msi
           draft: false
           prerelease: false
         env:

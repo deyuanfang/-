@@ -1,4 +1,3 @@
-using FlowTrans.App.Rendering;
 using FlowTrans.Core.Detection;
 using FlowTrans.Infrastructure.Detection;
 using Microsoft.Extensions.Logging;
@@ -35,13 +34,30 @@ public class DetectionSchedulerMockTests
     }
 
     [Fact]
-    public void SetPaused_ShouldUpdateState()
+    public void SetPaused_ShouldNotAffectRunningState()
     {
         var scheduler = CreateScheduler();
+
+        // Pausing when not running should not change IsRunning
         scheduler.SetPaused(true);
-        scheduler.SetPaused(false);
-        // 不抛异常即通过
         Assert.False(scheduler.IsRunning);
+
+        // Start should work even when paused
+        scheduler.Start();
+        Assert.True(scheduler.IsRunning);
+
+        // Pausing a running scheduler should not stop it
+        scheduler.SetPaused(true);
+        Assert.True(scheduler.IsRunning);
+
+        // Resuming should not change IsRunning
+        scheduler.SetPaused(false);
+        Assert.True(scheduler.IsRunning);
+
+        // State should be Idle (no timer tick since paused prevents triggering)
+        Assert.Equal(DetectionState.Idle, scheduler.State);
+
+        scheduler.Stop();
     }
 
     [Fact]

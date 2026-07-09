@@ -7,6 +7,8 @@ using Windows.Foundation;
 using Windows.Graphics.Imaging;
 using Windows.Media.Ocr;
 using Windows.Storage.Streams;
+using CoreOcrResult = FlowTrans.Core.Detection.OcrResult;
+using CoreOcrLine = FlowTrans.Core.Detection.OcrLine;
 
 namespace FlowTrans.Infrastructure.Detection;
 
@@ -36,7 +38,7 @@ public class OcrService : IOcrService, IDisposable
             if (_engine == null)
                 throw new InvalidOperationException("No OCR engine available on this system.");
 
-            AvailableLanguages = _engine.AvailableRecognizerLanguages?
+            AvailableLanguages = OcrEngine.AvailableRecognizerLanguages?
                 .Select(l => l.LanguageTag)
                 .ToList()
                 .AsReadOnly() ?? new List<string>().AsReadOnly();
@@ -53,13 +55,13 @@ public class OcrService : IOcrService, IDisposable
         }
     }
 
-    public Task<OcrResult> RecognizeAsync(byte[] imageData, int width, int height) =>
+    public Task<CoreOcrResult> RecognizeAsync(byte[] imageData, int width, int height) =>
         RecognizeInternalAsync(imageData, width, height);
 
-    public Task<OcrResult> RecognizeAsync(byte[] imageData, int width, int height, string languageHint) =>
+    public Task<CoreOcrResult> RecognizeAsync(byte[] imageData, int width, int height, string languageHint) =>
         RecognizeInternalAsync(imageData, width, height, languageHint);
 
-    private async Task<OcrResult> RecognizeInternalAsync(
+    private async Task<CoreOcrResult> RecognizeInternalAsync(
         byte[] imageData, int width, int height, string? languageHint = null)
     {
         if (_disposed) throw new ObjectDisposedException(nameof(OcrService));
@@ -81,23 +83,23 @@ public class OcrService : IOcrService, IDisposable
             }
 
             // 从字节数组创建 SoftwareBitmap
-            var softwareBitmap = await CreateSoftwareBitmapAsync(imageData, width, height);
+            using var softwareBitmap = await CreateSoftwareBitmapAsync(imageData, width, height);
 
             // OCR 识别
             var ocrResult = await engine.RecognizeAsync(softwareBitmap);
 
-            var result = new OcrResult
+            var result = new CoreOcrResult
             {
                 Text = ocrResult.Text?.Trim() ?? string.Empty,
                 Language = engine.RecognizerLanguage?.LanguageTag?.Split('-')[0] ?? "unknown",
-                Confidence = ocrResult.Lines.AverageOrDefault(l => 1.0), // WinRT OCR 不提供逐行置信度
-                Lines = ocrResult.Lines.Select(line => new OcrLine
+                Confidence = ocrResult.Lines.AverageOrDefault(1.0), // WinRT OCR 不提供逐行置信度
+                Lines = ocrResult.Lines.Select(line => new CoreOcrLine
                 {
                     Text = line.Text,
-                    X = (int)line.Words.MinOrDefault(w => w.BoundingRect.X),
-                    Y = (int)line.Words.MinOrDefault(w => w.BoundingRect.Y),
-                    Width = (int)line.Words.SumOrDefault(w => w.BoundingRect.Width),
-                    Height = (int)line.Words.MaxOrDefault(w => w.BoundingRect.Height)
+                    X = line.Words.Any() ? (int)line.Words.Min(w => w.BoundingRect.X) : 0,
+                    Y = line.Words.Any() ? (int)line.Words.Min(w => w.BoundingRect.Y) : 0,
+                    Width = line.Words.Any() ? (int)line.Words.Sum(w => w.BoundingRect.Width) : 0,
+                    Height = line.Words.Any() ? (int)line.Words.Max(w => w.BoundingRect.Height) : 0
                 }).ToList()
             };
 
@@ -112,7 +114,7 @@ public class OcrService : IOcrService, IDisposable
         {
             sw.Stop();
             _logger.LogError(ex, "OCR recognition failed after {Elapsed}ms", sw.ElapsedMilliseconds);
-            return new OcrResult
+            return new CoreOcrResult
             {
                 Text = string.Empty,
                 Language = "unknown",
@@ -136,7 +138,8 @@ public class OcrService : IOcrService, IDisposable
         if (bitmap.BitmapPixelFormat != BitmapPixelFormat.Bgra8 ||
             bitmap.BitmapAlphaMode != BitmapAlphaMode.Premultiplied)
         {
-            bitmap = SoftwareBitmap.Convert(bitmap, BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied);
+            using var original = bitmap;
+            bitmap = SoftwareBitmap.Convert(original, BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied);
         }
 
         return bitmap;
@@ -154,14 +157,5 @@ public class OcrService : IOcrService, IDisposable
 internal static class EnumerableExtensions
 {
     public static double AverageOrDefault<T>(this IEnumerable<T> source, double defaultValue) =>
-        source.Any() ? source.Average(_ => 1.0) : defaultValue;
-
-    public static T MinOrDefault<T>(this IEnumerable<T> source, Func<T, T> selector) where T : struct =>
-        source.Any() ? source.Min(selector) : default;
-
-    public static T MaxOrDefault<T>(this IEnumerable<T> source, Func<T, T> selector) where T : struct =>
-        source.Any() ? source.Max(selector) : default;
-
-    public static double SumOrDefault<T>(this IEnumerable<T> source, Func<T, double> selector) =>
-        source.Any() ? source.Sum(selector) : 0;
+        defaultValue; // WinRT OCR does not provide per-line confidence; return placeholder directly.
 }

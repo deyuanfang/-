@@ -12,23 +12,19 @@ public class PerformanceMonitor
     private readonly Dictionary<string, Metrics> _metrics = new();
     private readonly object _lock = new();
 
-    /// <summary>OCR 识别次数</summary>
-    public long OcrCount { get; private set; }
+    private long _ocrCount;
+    private long _translationCount;
+    private long _cacheHitCount;
+    private long _cacheMissCount;
+    private long _hookSuccessCount;
+    private long _ocrFallbackCount;
 
-    /// <summary>翻译次数（不含缓存命中）</summary>
-    public long TranslationCount { get; private set; }
-
-    /// <summary>缓存命中次数</summary>
-    public long CacheHitCount { get; private set; }
-
-    /// <summary>缓存未命中次数</summary>
-    public long CacheMissCount { get; private set; }
-
-    /// <summary>Hook 成功次数</summary>
-    public long HookSuccessCount { get; private set; }
-
-    /// <summary>降级到 OCR 次数</summary>
-    public long OcrFallbackCount { get; private set; }
+    public long OcrCount => _ocrCount;
+    public long TranslationCount => _translationCount;
+    public long CacheHitCount => _cacheHitCount;
+    public long CacheMissCount => _cacheMissCount;
+    public long HookSuccessCount => _hookSuccessCount;
+    public long OcrFallbackCount => _ocrFallbackCount;
 
     public PerformanceMonitor(ILogger<PerformanceMonitor> logger)
     {
@@ -37,20 +33,20 @@ public class PerformanceMonitor
 
     public void RecordOcr(long elapsedMs)
     {
-        Interlocked.Increment(ref OcrCount);
+        Interlocked.Increment(ref _ocrCount);
         Record("ocr", elapsedMs);
     }
 
     public void RecordTranslation(long elapsedMs)
     {
-        Interlocked.Increment(ref TranslationCount);
+        Interlocked.Increment(ref _translationCount);
         Record("translation", elapsedMs);
     }
 
-    public void RecordCacheHit() => Interlocked.Increment(ref CacheHitCount);
-    public void RecordCacheMiss() => Interlocked.Increment(ref CacheMissCount);
-    public void RecordHookSuccess() => Interlocked.Increment(ref HookSuccessCount);
-    public void RecordOcrFallback() => Interlocked.Increment(ref OcrFallbackCount);
+    public void RecordCacheHit() => Interlocked.Increment(ref _cacheHitCount);
+    public void RecordCacheMiss() => Interlocked.Increment(ref _cacheMissCount);
+    public void RecordHookSuccess() => Interlocked.Increment(ref _hookSuccessCount);
+    public void RecordOcrFallback() => Interlocked.Increment(ref _ocrFallbackCount);
 
     private void Record(string metric, long elapsedMs)
     {

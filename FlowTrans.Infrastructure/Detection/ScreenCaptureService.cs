@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Imaging;
+using System.IO;
 using FlowTrans.Core.Detection;
 
 namespace FlowTrans.Infrastructure.Detection;

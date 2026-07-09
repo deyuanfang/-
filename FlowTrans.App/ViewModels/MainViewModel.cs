@@ -113,15 +113,11 @@ public partial class MainViewModel : ObservableObject
             c.PreferredEngine = newEngineName;
         });
 
-        // 找到对应引擎并切换
-        var targetEngine = _translationService.Engines
-            .FirstOrDefault(e => e.Name == newEngineName);
-
-        if (targetEngine != null && targetEngine.IsAvailable)
+        if (_translationService.TrySwitchEngine(newEngineName))
         {
-            // 重新注册让 TranslationService 更新活跃引擎
-            _logger.LogInformation("Switching engine to {Engine}", newEngineName);
-            StatusText = $"翻译引擎已切换为 {targetEngine.DisplayName}";
+            var targetEngine = _translationService.ActiveEngine;
+            _logger.LogInformation("Switched engine to {Engine}", newEngineName);
+            StatusText = $"翻译引擎已切换为 {targetEngine?.DisplayName ?? newEngineName}";
         }
         else
         {

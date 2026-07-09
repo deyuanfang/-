@@ -1,5 +1,5 @@
+using System.Net.Http;
 using System.Net.Http.Json;
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -144,7 +144,10 @@ public sealed class DeepLTranslationEngine : ITranslationEngine, IDisposable
         _ => code.ToUpperInvariant()
     };
 
-    public void Dispose() => _httpClient.Dispose();
+    public void Dispose()
+    {
+        // HttpClient is managed by DI (IHttpClientFactory), do not dispose here.
+    }
 
     // JSON 反序列化模型
     private class DeepLResponse

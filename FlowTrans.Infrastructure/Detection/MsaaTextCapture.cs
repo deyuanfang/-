@@ -1,10 +1,10 @@
 using System.Diagnostics;
 using System.Text;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using FlowTrans.Core.Detection;
 using Microsoft.Extensions.Logging;
+using Point = System.Drawing.Point;
 
 namespace FlowTrans.Infrastructure.Detection;
 
@@ -95,12 +95,12 @@ public class MsaaTextCapture : ITextCapture
 
     [DllImport("oleacc.dll")]
     private static extern uint AccessibleObjectFromPoint(
-        System.Drawing.Point point,
+        Point point,
         out IntPtr ppacc,
         [MarshalAs(UnmanagedType.Struct)] ref object? pvarChild);
 
     [DllImport("user32.dll")]
-    private static extern IntPtr WindowFromPoint(System.Drawing.Point point);
+    private static extern IntPtr WindowFromPoint(Point point);
 
     [DllImport("user32.dll", CharSet = CharSet.Auto)]
     private static extern int GetWindowText(IntPtr hWnd, StringBuilder text, int maxCount);

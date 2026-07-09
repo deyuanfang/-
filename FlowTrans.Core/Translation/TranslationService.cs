@@ -132,6 +132,28 @@ public class TranslationService
         EngineSwitched?.Invoke(this, engine.Name);
     }
 
+    /// <summary>
+    /// 切换到指定名称的引擎。若引擎不存在或不可用则返回 false。
+    /// </summary>
+    public bool TrySwitchEngine(string engineName)
+    {
+        var target = _engines.FirstOrDefault(e => e.Engine.Name == engineName)?.Engine;
+        if (target == null)
+        {
+            target = _engines.FirstOrDefault(e =>
+                e.Engine.Name.StartsWith(engineName, StringComparison.OrdinalIgnoreCase))?.Engine;
+        }
+
+        if (target == null || !target.IsAvailable)
+        {
+            _logger.LogWarning("Cannot switch to engine {Name}: not found or unavailable", engineName);
+            return false;
+        }
+
+        SwitchToEngine(target);
+        return true;
+    }
+
     private class EngineEntry
     {
         public ITranslationEngine Engine { get; }

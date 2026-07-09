@@ -1,3 +1,4 @@
+using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
@@ -92,12 +93,12 @@ public sealed class MicrosoftTranslatorEngine : ITranslationEngine, IDisposable
 
             sw.Stop();
 
-            if (results?.Count > 0 && results[0].Translations?.Length > 0)
+            if (results?.Count > 0 && results[0].Translations is { Length: > 0 } translations)
             {
                 var detectedLang = results[0].DetectedLanguage?.Language ?? sourceLang;
                 return new TranslationResult
                 {
-                    TranslatedText = results[0].Translations[0].Text ?? text,
+                    TranslatedText = translations[0]?.Text ?? text,
                     SourceLanguage = detectedLang,
                     TargetLanguage = targetLang,
                     EngineName = Name,
@@ -138,11 +139,12 @@ public sealed class MicrosoftTranslatorEngine : ITranslationEngine, IDisposable
             _httpClient.DefaultRequestHeaders.Remove("Ocp-Apim-Subscription-Key");
             _httpClient.DefaultRequestHeaders.Add("Ocp-Apim-Subscription-Key", _apiKey);
 
-            // Azure 的 Token 端点
-            using var tokenClient = new HttpClient();
-            tokenClient.DefaultRequestHeaders.Add("Ocp-Apim-Subscription-Key", _apiKey);
-            var tokenResponse = await tokenClient.PostAsync(
-                "https://api.translator.azure.cn/sts/v1.0/issueToken", null);
+            // Reuse _httpClient (managed by DI) instead of creating a new HttpClient each time.
+            // Could also use IHttpClientFactory for even better lifecycle management.
+            var tokenRequest = new HttpRequestMessage(HttpMethod.Post,
+                "https://api.translator.azure.cn/sts/v1.0/issueToken");
+            tokenRequest.Headers.Add("Ocp-Apim-Subscription-Key", _apiKey);
+            var tokenResponse = await _httpClient.SendAsync(tokenRequest);
             tokenResponse.EnsureSuccessStatusCode();
 
             _accessToken = await tokenResponse.Content.ReadAsStringAsync();
@@ -167,7 +169,10 @@ public sealed class MicrosoftTranslatorEngine : ITranslationEngine, IDisposable
         _ => code.ToLowerInvariant()
     };
 
-    public void Dispose() => _httpClient.Dispose();
+    public void Dispose()
+    {
+        // HttpClient is managed by DI (IHttpClientFactory), do not dispose here.
+    }
 
     private class MsTranslatorResult
     {

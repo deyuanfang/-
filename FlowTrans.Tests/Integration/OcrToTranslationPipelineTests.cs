@@ -1,6 +1,7 @@
 using FlowTrans.Infrastructure.Detection;
 using FlowTrans.Infrastructure.Translation;
 using FluentAssertions;
+using System.Threading.Tasks;
 using Xunit;
 
 namespace FlowTrans.Tests.Integration;
@@ -80,7 +81,7 @@ public class OcrToTranslationPipelineTests
     }
 
     [Fact]
-    public async Task TranslationService_CacheIntegration_ReturnsCachedResult()
+    public void TranslationService_CacheIntegration_ReturnsCachedResult()
     {
         var logger = Microsoft.Extensions.Logging.Abstractions.NullLogger<
             Core.Translation.TranslationService>.Instance;

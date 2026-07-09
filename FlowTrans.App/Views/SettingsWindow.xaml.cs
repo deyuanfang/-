@@ -1,8 +1,7 @@
 using System.Windows;
 using FlowTrans.Core.Caching;
 using FlowTrans.Core.Configuration;
-using FlowTrans.Infrastructure.System;
-using Microsoft.Extensions.DependencyInjection;
+using FlowTrans.Infrastructure.SystemIntegration;
 
 namespace FlowTrans.App.Views;
 
@@ -13,16 +12,16 @@ public partial class SettingsWindow : Window
     private readonly SystemIntegrationService _systemService;
     private AppConfig _originalConfig;
 
-    public SettingsWindow(IConfigManager configManager, ICacheService cacheService)
+    public SettingsWindow(
+        IConfigManager configManager,
+        ICacheService cacheService,
+        SystemIntegrationService systemService)
     {
         InitializeComponent();
 
         _configManager = configManager;
         _cacheService = cacheService;
-        _systemService = new SystemIntegrationService(
-            (App.Current as App)?.GetServiceProvider()
-                .GetRequiredService<Microsoft.Extensions.Logging.ILogger<SystemIntegrationService>>()
-            ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<SystemIntegrationService>.Instance);
+        _systemService = systemService;
 
         _originalConfig = CloneConfig(configManager.CurrentConfig);
 
@@ -67,7 +66,7 @@ public partial class SettingsWindow : Window
     private void OnCancelClick(object sender, RoutedEventArgs e)
     {
         // 恢复原始配置
-        _configManager.UpdateAsync(c =>
+        _ = _configManager.UpdateAsync(c =>
         {
             c.DeepLApiKey = _originalConfig.DeepLApiKey;
             c.MsTranslatorApiKey = _originalConfig.MsTranslatorApiKey;
@@ -92,7 +91,7 @@ public partial class SettingsWindow : Window
         var deepLKey = DeepLApiKeyBox.Text;
         var msKey = MsApiKeyBox.Text;
 
-        _configManager.UpdateAsync(c =>
+        _ = _configManager.UpdateAsync(c =>
         {
             // 引擎（仅当用户实际输入了新 API Key 时才更新，否则保留原值）
             if (deepLKey.Length > 0 && !deepLKey.All(ch => ch == '*'))
@@ -132,6 +131,12 @@ public partial class SettingsWindow : Window
         DeepLApiKey = source.DeepLApiKey,
         MsTranslatorApiKey = source.MsTranslatorApiKey,
         MsTranslatorRegion = source.MsTranslatorRegion,
+        SourceLanguage = source.SourceLanguage,
+        TargetLanguage = source.TargetLanguage,
+        PreferredEngine = source.PreferredEngine,
+        DetectionIntervalMs = source.DetectionIntervalMs,
+        IdleDetectionIntervalMs = source.IdleDetectionIntervalMs,
+        UseHookFirst = source.UseHookFirst,
         TranslationFontSize = source.TranslationFontSize,
         TranslationFontColor = source.TranslationFontColor,
         OverlayOpacity = source.OverlayOpacity,

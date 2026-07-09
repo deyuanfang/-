@@ -27,6 +27,7 @@ public partial class OnboardingWindow : Window
     public OnboardingWindow()
     {
         InitializeComponent();
+        DataContext = this;
         UpdateStep();
     }
 
@@ -36,7 +37,8 @@ public partial class OnboardingWindow : Window
         {
             1 => "第 1 步，共 3 步",
             2 => "第 2 步，共 3 步",
-            3 => "第 3 步，共 3 步"
+            3 => "第 3 步，共 3 步",
+            _ => ""
         };
 
         Step1Panel.Visibility = _step == 1 ? Visibility.Visible : Visibility.Collapsed;

@@ -47,12 +47,11 @@ public class LanguageDetectorTests
     }
 
     [Fact]
-    public void Detect_MixedChineseAndEnglish_WithHighEnglish_ReturnsEn()
+    public void Detect_MixedText_ReturnsZh_AndValidConfidence()
     {
         var text = "This is a测试 of the API检测 system";
-        // 英文占主导
         var result = _detector.Detect(text);
-        // 中文占比 0.15 以上触发中文判定，需确认
+        Assert.Equal("zh", result);
         var confidence = _detector.GetConfidence(text);
         Assert.True(confidence > 0);
     }

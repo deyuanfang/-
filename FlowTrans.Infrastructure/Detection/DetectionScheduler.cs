@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Threading;
 using FlowTrans.Core.Caching;
 using FlowTrans.Core.Configuration;
 using FlowTrans.Core.Detection;
@@ -90,33 +91,40 @@ public class DetectionScheduler : IDetectionScheduler, IDisposable
 
     private async void OnTimerTick(object? _)
     {
-        if (_isPaused || !_isRunning) return;
-        if (!TrySetState(DetectionState.Detecting)) return; // 防止重入
-
-        var sw = Stopwatch.StartNew();
-
         try
         {
-            foreach (var region in _regionManager.Regions.Where(r => r.IsEnabled))
+            if (_isPaused || !_isRunning) return;
+            if (!TrySetState(DetectionState.Detecting)) return; // 防止重入
+
+            var sw = Stopwatch.StartNew();
+
+            try
             {
-                await ProcessRegionAsync(region);
+                foreach (var region in _regionManager.Regions.Where(r => r.IsEnabled))
+                {
+                    await ProcessRegionAsync(region);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "DetectionScheduler tick failed");
+            }
+            finally
+            {
+                sw.Stop();
+                SetState(DetectionState.Idle);
+
+                // 运行过一轮后，调整检测间隔以匹配配置（配置可能热更新了）
+                if (_timer != null)
+                {
+                    var newInterval = _configManager.CurrentConfig.DetectionIntervalMs;
+                    _timer.Change(newInterval, newInterval);
+                }
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "DetectionScheduler tick failed");
-        }
-        finally
-        {
-            sw.Stop();
-            SetState(DetectionState.Idle);
-
-            // 运行过一轮后，调整检测间隔以匹配配置（配置可能热更新了）
-            if (_timer != null)
-            {
-                var newInterval = _configManager.CurrentConfig.DetectionIntervalMs;
-                _timer.Change(newInterval, newInterval);
-            }
+            _logger.LogError(ex, "DetectionScheduler OnTimerTick unhandled exception");
         }
     }
 
@@ -154,7 +162,7 @@ public class DetectionScheduler : IDetectionScheduler, IDisposable
         {
             try
             {
-                var bitmap = _screenCapture.CaptureRegion(region);
+                using var bitmap = _screenCapture.CaptureRegion(region);
                 var bytes = _screenCapture.BitmapToBytes(bitmap);
 
                 var ocrResult = await _ocrService.RecognizeAsync(bytes, region.Width, region.Height);
@@ -166,8 +174,6 @@ public class DetectionScheduler : IDetectionScheduler, IDisposable
                     _logger.LogDebug("OCR region {Id}: no text", region.Id);
                     return;
                 }
-
-                bitmap.Dispose();
             }
             catch (Exception ex)
             {

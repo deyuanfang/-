@@ -120,10 +120,10 @@ public class CacheService : ICacheService
     /// <summary>
     /// 计算缓存键: SHA256(SourceText|SourceLang|TargetLang)
     /// </summary>
-    internal static string ComputeKey(string sourceText, string sourceLang, string targetLang)
+    public static string ComputeKey(string sourceText, string sourceLang, string targetLang)
     {
         var input = $"{sourceText}|{sourceLang}|{targetLang}";
         var hash = SHA256.HashData(Encoding.UTF8.GetBytes(input));
-        return Convert.ToHexStringLower(hash);
+        return BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
     }
 }

@@ -1,5 +1,6 @@
 using FlowTrans.Infrastructure.Configuration;
 using FlowTrans.Infrastructure.Input;
+using System.Threading.Tasks;
 using Xunit;
 
 namespace FlowTrans.Tests.Configuration;

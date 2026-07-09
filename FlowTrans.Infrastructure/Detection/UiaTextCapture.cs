@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using System.Text;
 using FlowTrans.Core.Detection;
 using Microsoft.Extensions.Logging;
 
